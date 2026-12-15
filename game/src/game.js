@@ -17,6 +17,7 @@ const state = {
   hints: 3,
   secondsLeft: 0,
   playing: false,
+  paused: false,
   timer: null,
   cursor: { x: 50, y: 50 },
   best: Number(localStorage.getItem("second-glance-best") || 0),
@@ -86,6 +87,9 @@ function startScene(index, keepScore = true) {
   if (!keepScore) state.score = 0;
   state.secondsLeft = currentScene().time;
   state.playing = true;
+  state.paused = false;
+  $("pause").textContent = "⏸ Pause";
+  document.body.classList.remove("paused");
   $("start").textContent = "Restart scene";
   say(`Find all ${currentScene().diffs.length} differences!`);
   clearInterval(state.timer);
@@ -93,8 +97,18 @@ function startScene(index, keepScore = true) {
   render();
 }
 
-function tick() {
+function togglePause() {
   if (!state.playing) return;
+  state.paused = !state.paused;
+  $("pause").textContent = state.paused ? "▶ Resume" : "⏸ Pause";
+  say(state.paused
+    ? "Paused — the clock is stopped. Press Resume (or P) to keep hunting."
+    : `Back to it — ${remaining()} still hiding!`);
+  document.body.classList.toggle("paused", state.paused);
+}
+
+function tick() {
+  if (!state.playing || state.paused) return;
   state.secondsLeft -= 1;
   if (state.secondsLeft <= 0) {
     state.secondsLeft = 0;
@@ -128,7 +142,7 @@ function finishScene() {
 }
 
 function guess(x, y, panel) {
-  if (!state.playing) return;
+  if (!state.playing || state.paused) return;
   const scene = currentScene();
   for (let i = 0; i < scene.diffs.length; i++) {
     if (state.found.has(i)) continue;
@@ -191,6 +205,9 @@ function onKey(event) {
   } else if (event.key.toLowerCase() === "h") {
     useHint();
     return;
+  } else if (event.key.toLowerCase() === "p") {
+    togglePause();
+    return;
   } else return;
   event.preventDefault();
   render();
@@ -200,6 +217,7 @@ panels.left.addEventListener("click", panelClick);
 panels.right.addEventListener("click", panelClick);
 document.addEventListener("keydown", onKey);
 $("hint").addEventListener("click", useHint);
+$("pause").addEventListener("click", togglePause);
 $("start").addEventListener("click", () => {
   const label = $("start").textContent;
   if (label === "Next scene") startScene(state.scene + 1);
