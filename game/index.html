@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Glance — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f4f6fb;
+    font-family: system-ui, "Segoe UI", "PingFang SC", sans-serif;
+    background: linear-gradient(160deg, #14142b, #1d2b4f 55%, #274b63);
+  }
+  header { text-align: center; padding: 16px 10px 2px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: 0.5px; }
+  .sub { color: #b9c8e2; margin-top: 4px; font-size: 15px; }
+  #hud {
+    display: flex; gap: 9px; justify-content: center; flex-wrap: wrap;
+    padding: 12px 10px 4px; align-items: center;
+  }
+  .pill {
+    background: #ffffff14; border: 1px solid #ffffff2e; border-radius: 999px;
+    padding: 7px 15px; font-weight: 600; font-size: 15px;
+  }
+  .pill b { color: #ffd166; }
+  .pill.urgent { background: #ff475755; border-color: #ff4757; }
+  button {
+    background: #ff6b6b; color: #fff; border: 0; border-radius: 999px;
+    padding: 9px 22px; font-size: 16px; cursor: pointer; font-weight: 700;
+    box-shadow: 0 4px 14px #0007;
+  }
+  button:active { transform: scale(0.97); }
+  button.secondary { background: #3d5a99; }
+  #dots { display: flex; gap: 6px; justify-content: center; padding: 8px; }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid #ffd166; background: transparent;
+  }
+  .dot.done { background: #2ecc71; border-color: #2ecc71; }
+  #wrap {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    padding: 4px 16px 8px;
+  }
+  .panel {
+    position: relative; width: min(45vw, 470px); min-width: 290px;
+    aspect-ratio: 1; border-radius: 18px; overflow: hidden; cursor: pointer;
+    box-shadow: 0 12px 34px #000a; border: 3px solid #ffffff33;
+  }
+  .panel svg { width: 100%; height: 100%; display: block; }
+  .tag {
+    position: absolute; top: 9px; left: 9px; background: #000a; color: #fff;
+    padding: 3px 11px; border-radius: 999px; font-size: 13px; z-index: 3;
+  }
+  .ring, .hint-ring, .cursor {
+    position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 2;
+  }
+  .ring {
+    width: 13%; height: 13%; border: 4px solid #2ecc71;
+    box-shadow: 0 0 0 2px #ffffffcc, 0 0 16px #2ecc71aa;
+    animation: pop 0.3s;
+  }
+  .hint-ring {
+    width: 17%; height: 17%; border: 4px dashed #ffd166;
+    animation: pulse 0.8s infinite alternate;
+  }
+  .cursor {
+    width: 7%; height: 7%; border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px #0008; opacity: 0.85;
+  }
+  .miss {
+    position: absolute; color: #ff4757; font-size: 30px; font-weight: 900;
+    transform: translate(-50%, -50%); pointer-events: none; z-index: 2;
+    text-shadow: 0 0 6px #fff; animation: pop 0.3s;
+  }
+  @keyframes pop { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes pulse { from { scale: 0.88; opacity: 0.65; } to { scale: 1.05; opacity: 1; } }
+  #msg { text-align: center; font-size: 19px; min-height: 30px; padding: 6px 10px 2px; }
+  .how { text-align: center; color: #93a7c9; font-size: 13.5px; padding: 2px 12px 20px; }
+  @media (max-width: 680px) { .panel { width: 93vw; } h1 { font-size: 27px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 Second Glance</h1>
+  <div class="sub">Two pictures, a handful of sneaky changes — spot them all before time runs out!</div>
+</header>
+<div id="hud">
+  <span class="pill" id="scene-name">1. Sunny Village</span>
+  <span class="pill">Found <b id="found">0</b>/<b id="total">5</b></span>
+  <span class="pill"><b id="remain">5</b> remaining</span>
+  <span class="pill" id="time-pill">⏱ <b id="time">75</b>s</span>
+  <span class="pill">⭐ <b id="score">0</b></span>
+  <span class="pill">Best <b id="best">0</b></span>
+  <button id="start">Start game</button>
+  <button id="hint" class="secondary">💡 Hint (<span id="hints">3</span>)</button>
+</div>
+<div id="dots"></div>
+<div id="wrap">
+  <div class="panel" id="left"></div>
+  <div class="panel" id="right"></div>
+</div>
+<div id="msg">Press Start game.</div>
+<div class="how">
+  Click a difference in either picture — a wrong click costs 5 seconds.
+  Keyboard: arrow keys move the white cursor, Enter marks it, H takes a hint (−50 points).
+  Combos pay extra: each find in a row is worth 25 more.
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
